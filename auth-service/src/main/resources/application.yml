@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: auth-service
+
+  datasource:
+    url: ${AUTH_DB_URL:jdbc:postgresql://localhost:5432/fittrack_auth}
+    username: ${AUTH_DB_USER:fittrack}
+    password: ${AUTH_DB_PASSWORD:fittrack_dev}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: 8081
