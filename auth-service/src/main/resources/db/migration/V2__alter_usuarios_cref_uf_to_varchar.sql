@@ -1,0 +1,2 @@
+ALTER TABLE usuarios
+    ALTER COLUMN cref_uf TYPE VARCHAR(2);
