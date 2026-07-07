@@ -8,15 +8,21 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.com.fittrack.auth.exception.CredenciaisInvalidasException;
+import br.com.fittrack.auth.security.JwtService;
+import br.com.fittrack.auth.security.TokenGerado;
+
 @Service
 public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
-    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
+    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     @Transactional
@@ -42,5 +48,23 @@ public class UsuarioService {
                 agora);
 
         return usuarioRepository.save(usuario);
+    }
+
+    @Transactional(readOnly = true)
+    public LoginResponse login(LoginRequest request) {
+        Usuario usuario = usuarioRepository.findByEmail(request.email().trim().toLowerCase(Locale.ROOT))
+                .orElseThrow(CredenciaisInvalidasException::new);
+
+        if (!passwordEncoder.matches(request.senha(), usuario.getSenhaHash())) {
+            throw new CredenciaisInvalidasException();
+        }
+
+        TokenGerado tokenGerado = jwtService.gerarToken(usuario);
+
+        return new LoginResponse(
+                "Bearer",
+                tokenGerado.token(),
+                tokenGerado.expiraEm(),
+                UsuarioResponse.from(usuario));
     }
 }

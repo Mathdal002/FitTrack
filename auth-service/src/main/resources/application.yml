@@ -18,3 +18,8 @@ spring:
 
 server:
   port: 8081
+
+fittrack:
+  jwt:
+    secret: ${JWT_SECRET:fittrack-auth-service-chave-dev-com-pelo-menos-32-caracteres}
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}

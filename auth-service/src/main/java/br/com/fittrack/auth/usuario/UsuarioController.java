@@ -28,4 +28,9 @@ public class UsuarioController {
                 .created(URI.create("/usuarios/" + usuario.getId()))
                 .body(UsuarioResponse.from(usuario));
     }
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
+        return ResponseEntity.ok(usuarioService.login(request));
+    }
 }
